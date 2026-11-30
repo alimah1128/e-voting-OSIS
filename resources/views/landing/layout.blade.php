@@ -196,8 +196,13 @@
             .page-banner { padding:78px 0 20px; border-radius:0 0 22px 22px; }
             .footer { border-radius:20px 20px 0 0; }
             .foot-top { flex-direction:column; align-items:center; text-align:center; gap:8px; }
-            .foot-links { justify-content:center; }
+            .foot-links { justify-content:space-between; flex-wrap:nowrap; gap:0; width:100%; max-width:360px; }
+            .foot-links li { flex:1 1 auto; min-width:0; }
+            .foot-links a { padding:6px 4px; font-size:12px; text-align:center; white-space:nowrap; }
             .foot-contact { justify-content:center; text-align:center; }
+        }
+        @media (max-width:360px){
+            .foot-links a { font-size:11px; padding:6px 2px; }
         }
         @media (prefers-reduced-motion:reduce){
             html { scroll-behavior:auto; }
