@@ -11,12 +11,14 @@
         ['kontak',     'kontak',   'Kontak',  '✉️'],
     ];
 
-    // Kontak untuk footer (yang kosong tidak ditampilkan)
-    $kontakFooter = array_filter([
-        '📍' => $site['kontak_alamat']    ?? '',
-        '✉️' => $site['kontak_email']     ?? '',
-        '📷' => $site['kontak_instagram'] ?? '',
-    ]);
+    // Ikon garis (SVG) untuk menu HP, kuncinya = nama route
+    $svg = [
+        'landing'     => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+        'tentang'     => '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4M12 8h.01"/>',
+        'program'     => '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+        'acara.index' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        'kontak'      => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -64,28 +66,57 @@
                   background:var(--soft); color:var(--brand); align-items:center; justify-content:center; }
 
         /* ===== DRAWER MENU HP (geser dari kanan) ===== */
-        .drawer-overlay { position:fixed; inset:0; background:rgba(3,40,84,.45); backdrop-filter:blur(2px);
+        .drawer-overlay { position:fixed; inset:0; background:rgba(3,30,60,.55); backdrop-filter:blur(4px);
                           opacity:0; visibility:hidden; transition:opacity .3s, visibility 0s .3s; z-index:60; }
         .drawer-overlay.open { opacity:1; visibility:visible; transition:opacity .3s; }
-        .drawer { position:fixed; top:0; right:0; bottom:0; width:min(80%,300px); background:#fff; z-index:70;
-                  border-radius:24px 0 0 24px; box-shadow:-12px 0 36px rgba(7,89,133,.22);
-                  display:flex; flex-direction:column; padding:14px 14px 16px;
+        .drawer { position:fixed; top:0; right:0; bottom:0; width:min(86%,320px); z-index:70; color:#fff;
+                  background:linear-gradient(180deg,#075985 0%,#053a5c 100%);
+                  border-radius:28px 0 0 28px; box-shadow:-14px 0 40px rgba(3,30,60,.35);
+                  display:flex; flex-direction:column;
+                  padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));
                   transform:translateX(100%); visibility:hidden; transition:transform .35s cubic-bezier(.22,.8,.3,1), visibility 0s .35s; }
         .drawer.open { transform:none; visibility:visible; transition:transform .35s cubic-bezier(.22,.8,.3,1); }
-        .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:0 4px 12px;
-                       border-bottom:1px solid var(--soft); margin-bottom:10px; }
-        .drawer-close { width:36px; height:36px; border-radius:50%; border:none; background:var(--soft); color:var(--brand);
-                        font-size:20px; cursor:pointer; line-height:1; }
-        .drawer-links { list-style:none; display:flex; flex-direction:column; gap:2px; flex:1; overflow-y:auto; }
-        .drawer-links a { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:14px;
-                          text-decoration:none; color:#334155; font-weight:500; font-size:14px; transition:.2s; }
-        .drawer-links a .ic { width:34px; height:34px; border-radius:11px; background:#f0f9ff;
-                              display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
-        .drawer-links a:hover { background:#f0f9ff; }
-        .drawer-links a.active { background:var(--soft); color:var(--brand); font-weight:600; }
-        .drawer-links a.active .ic { background:#fff; }
-        .drawer-foot { padding-top:12px; border-top:1px solid var(--soft); }
-        .drawer-foot .cta { width:100%; padding:11px; font-size:14px; }
+
+        .drawer-head { display:flex; align-items:center; justify-content:space-between; gap:10px;
+                       padding:0 4px 16px; border-bottom:1px solid rgba(255,255,255,.14); margin-bottom:6px; }
+        .drawer .brand img { height:38px; background:#fff; border-radius:12px; padding:3px; }
+        .drawer .brand-text b { color:#fff; font-size:14.5px; }
+        .drawer .brand-text small { color:#7dd3fc; }
+        .drawer-close { width:38px; height:38px; border-radius:50%; border:none; cursor:pointer; flex-shrink:0;
+                        background:rgba(255,255,255,.12); color:#fff; display:flex; align-items:center; justify-content:center;
+                        transition:.2s; }
+        .drawer-close:hover { background:rgba(255,255,255,.22); }
+
+        .drawer-label { font-size:11px; font-weight:600; letter-spacing:.12em; color:#7dd3fc;
+                        padding:14px 8px 8px; text-transform:uppercase; }
+        .drawer-links { list-style:none; display:flex; flex-direction:column; gap:4px; flex:1; overflow-y:auto; }
+        .drawer-links a { position:relative; display:flex; align-items:center; gap:12px; padding:9px 12px; border-radius:16px;
+                          text-decoration:none; color:#dbeafe; font-weight:500; font-size:15px; transition:.2s; }
+        .drawer-links a .ic { width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,.08); color:#bae6fd;
+                              display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:.2s; }
+        .drawer-links a .chev { margin-left:auto; opacity:.45; flex-shrink:0; }
+        .drawer-links a:hover { background:rgba(255,255,255,.08); color:#fff; }
+        .drawer-links a.active { background:rgba(56,189,248,.2); color:#fff; font-weight:600; }
+        .drawer-links a.active .ic { background:rgba(255,255,255,.18); color:#fff; }
+        .drawer-links a.active .chev { opacity:.9; }
+        .drawer-links a.active::before { content:''; position:absolute; left:-14px; top:18%; bottom:18%; width:4px;
+                                         border-radius:0 4px 4px 0; background:#fbbf24; }
+
+        .drawer-foot { padding-top:14px; border-top:1px solid rgba(255,255,255,.14); }
+        .drawer-vote { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:13px 16px;
+                       border-radius:16px; background:#fff; color:var(--brand); text-decoration:none;
+                       font-weight:700; font-size:15px; box-shadow:0 8px 20px rgba(0,0,0,.2); transition:.2s; }
+        .drawer-vote:hover { background:#f0f9ff; transform:translateY(-1px); }
+        .drawer-note { text-align:center; font-size:11.5px; color:#93c5fd; margin-top:8px; }
+
+        /* item menu muncul satu per satu saat drawer dibuka */
+        .drawer.open .drawer-links li { animation:itemIn .4s cubic-bezier(.22,.8,.3,1) both; }
+        .drawer.open .drawer-links li:nth-child(1) { animation-delay:.08s; }
+        .drawer.open .drawer-links li:nth-child(2) { animation-delay:.13s; }
+        .drawer.open .drawer-links li:nth-child(3) { animation-delay:.18s; }
+        .drawer.open .drawer-links li:nth-child(4) { animation-delay:.23s; }
+        .drawer.open .drawer-links li:nth-child(5) { animation-delay:.28s; }
+        @keyframes itemIn { from { opacity:0; transform:translateX(18px); } to { opacity:1; transform:none; } }
 
         /* ===== KOMPONEN BERSAMA ===== */
         /* width:100% supaya tidak menyusut di dalam body flex */
@@ -164,7 +195,6 @@
         .foot-links { list-style:none; display:flex; flex-wrap:wrap; gap:2px 4px; }
         .foot-links a { color:#475569; text-decoration:none; font-size:13px; padding:5px 11px; border-radius:999px; transition:.2s; display:block; }
         .foot-links a:hover { background:var(--soft); color:var(--brand); }
-        .foot-contact { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:12.5px; color:#64748b; margin-top:10px; }
 
         /* ===== MODAL PEMILIHAN ===== */
         .modal { position:fixed; inset:0; background:rgba(7,89,133,.4); display:none;
@@ -199,14 +229,13 @@
             .foot-links { justify-content:space-between; flex-wrap:nowrap; gap:0; width:100%; max-width:360px; }
             .foot-links li { flex:1 1 auto; min-width:0; }
             .foot-links a { padding:6px 4px; font-size:12px; text-align:center; white-space:nowrap; }
-            .foot-contact { justify-content:center; text-align:center; }
-        }
+            }
         @media (max-width:360px){
             .foot-links a { font-size:11px; padding:6px 2px; }
         }
         @media (prefers-reduced-motion:reduce){
             html { scroll-behavior:auto; }
-            *, *::before, *::after { transition-duration:.01ms !important; }
+            *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; animation-delay:0s !important; }
         }
     </style>
     @stack('styles')
@@ -251,21 +280,36 @@
                     <small>Kuningan</small>
                 </div>
             </a>
-            <button class="drawer-close" aria-label="Tutup menu" onclick="closeDrawer()">&times;</button>
+            <button class="drawer-close" aria-label="Tutup menu" onclick="closeDrawer()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6 6 18"/>
+                </svg>
+            </button>
         </div>
 
+        <div class="drawer-label">Menu</div>
         <ul class="drawer-links">
             @foreach($menu as [$rt, $pola, $label, $ikon])
                 <li>
                     <a href="{{ route($rt) }}" class="{{ request()->routeIs($pola) ? 'active' : '' }}">
-                        <span class="ic">{{ $ikon }}</span>{{ $label }}
+                        <span class="ic">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{!! $svg[$rt] ?? '' !!}</svg>
+                        </span>
+                        {{ $label }}
+                        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
                     </a>
                 </li>
             @endforeach
         </ul>
 
         <div class="drawer-foot">
-            <a class="cta" href="{{ route('login') }}" style="text-decoration:none;text-align:center">Pemilihan</a>
+            <a class="drawer-vote" href="{{ route('login') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 11 2 2 4-4"/><path d="M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/>
+                </svg>
+                Pemilihan
+            </a>
+            <p class="drawer-note">Masuk untuk memberikan suara</p>
         </div>
     </aside>
 
@@ -286,14 +330,6 @@
                     @endforeach
                 </ul>
             </div>
-
-            @if(count($kontakFooter))
-                <div class="foot-contact">
-                    @foreach($kontakFooter as $ik => $nilai)
-                        <span>{{ $ik }} {{ $nilai }}</span>
-                    @endforeach
-                </div>
-            @endif
         </div>
     </footer>
 

@@ -64,6 +64,10 @@
                          background:linear-gradient(transparent, rgba(3,40,84,.75)); }
     @media (max-width:900px){ .galeri { grid-template-columns:repeat(2,1fr); gap:10px; } }
 
+    /* galeri sebagai slider: satu halaman = 4 foto (2x2 di HP, 4 sejajar di laptop), geser untuk halaman berikutnya */
+    .gal-slider .track .slide { flex:0 0 100%; display:block; }
+    .gal-slider .slide > .galeri { width:100%; }
+
     /* ===== AJAKAN PEMILIHAN ===== */
     .cta-band { position:relative; overflow:hidden; border-radius:32px; padding:44px 40px; color:#fff;
                 background:linear-gradient(135deg,var(--deep),var(--sky-dark));
@@ -223,14 +227,31 @@
                     <h2>Galeri Kegiatan</h2>
                     <p>Cuplikan momen dari kegiatan OSIS.</p>
                 </div>
+                <a href="{{ route('acara.index') }}">Lihat semua acara</a>
             </div>
-            <div class="galeri">
-                @foreach($galeri as $g)
-                    <figure>
-                        <img src="{{ app(\App\Services\BlobStorage::class)->url($g->foto) }}" alt="{{ $g->keterangan ?: 'Foto kegiatan OSIS' }}" loading="lazy">
-                        @if($g->keterangan)<figcaption>{{ $g->keterangan }}</figcaption>@endif
-                    </figure>
-                @endforeach
+
+            <div class="slider gal-slider" data-slider>
+                <div class="track">
+                    {{-- 4 foto per halaman; kalau lebih dari 4, sisanya jadi halaman berikutnya --}}
+                    @foreach($galeri->chunk(4) as $halaman)
+                        <div class="slide">
+                            <div class="galeri">
+                                @foreach($halaman as $g)
+                                    <figure>
+                                        <img src="{{ app(\App\Services\BlobStorage::class)->url($g->foto) }}" alt="{{ $g->keterangan ?: 'Foto kegiatan OSIS' }}" loading="lazy">
+                                        @if($g->keterangan)<figcaption>{{ $g->keterangan }}</figcaption>@endif
+                                    </figure>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="slider-nav" hidden>
+                    <button type="button" class="sl-arrow" data-prev aria-label="Sebelumnya">&lsaquo;</button>
+                    <div class="sl-dots"></div>
+                    <button type="button" class="sl-arrow" data-next aria-label="Berikutnya">&rsaquo;</button>
+                </div>
             </div>
         </section>
     </div>
