@@ -288,7 +288,19 @@
             </div>
 
             <div class="field-group">
-                <label>Password Baru</label>
+                            <div class="field-group">
+                <label>Password Saat Ini</label>
+                <div class="input-icon-wrapper input-icon-password-wrapper">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" id="editSiswaPasswordLama" readonly
+                        placeholder="Memuat..." autocomplete="off">
+                    <button type="button" class="icon-toggle-password"
+                        onclick="togglePasswordField('editSiswaPasswordLama', 'eyeEditSiswaLama')">
+                        <i class="fa-solid fa-eye" id="eyeEditSiswaLama"></i>
+                    </button>
+                </div>
+            </div>
+            <label>Password Baru</label>
                 <div class="input-icon-wrapper input-icon-password-wrapper">
                     <i class="fa-solid fa-lock"></i>
                     <input type="password" name="password" id="editSiswaPassword"
@@ -499,6 +511,7 @@
 <script>
     const editSiswaRouteTemplate = "{{ route('admin.siswa.update', 'GANTI_ID') }}";
     const destroySiswaRouteTemplate = "{{ route('admin.siswa.destroy', 'GANTI_ID') }}";
+    const lihatPasswordRouteTemplate = "{{ route('admin.siswa.lihatPassword', 'GANTI_ID') }}";
 
     function bukaModalHapusSemua() {
         document.getElementById('modalHapusSemua').style.display = 'flex';
@@ -514,7 +527,7 @@
         document.getElementById('modalTambahSiswa').style.display = 'none';
     }
 
-    function bukaModalEditSiswa(el) {
+        function bukaModalEditSiswa(el) {
         const siswa = JSON.parse(el.dataset.siswa);
 
         document.getElementById('editSiswaNis').value = siswa.nis;
@@ -524,9 +537,33 @@
         document.getElementById('editSiswaUsername').value = siswa.username;
         document.getElementById('editSiswaPassword').value = '';
         document.getElementById('formEditSiswa').action = editSiswaRouteTemplate.replace('GANTI_ID', siswa.id);
+
+        // Password saat ini: diambil dari server (disembunyikan, bisa dilihat lewat ikon mata)
+        const lama = document.getElementById('editSiswaPasswordLama');
+        lama.type = 'password';
+        lama.value = '';
+        lama.placeholder = 'Memuat...';
+        const ikon = document.getElementById('eyeEditSiswaLama');
+        ikon.classList.remove('fa-eye-slash');
+        ikon.classList.add('fa-eye');
+
+        fetch(lihatPasswordRouteTemplate.replace('GANTI_ID', siswa.id), {
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        })
+            .then(r => r.json())
+            .then(d => {
+                if (d.password) {
+                    lama.value = d.password;
+                    lama.placeholder = '';
+                } else {
+                    lama.placeholder = 'Belum tersimpan. Isi Password Baru untuk mengatur.';
+                }
+            })
+            .catch(() => { lama.placeholder = 'Gagal memuat password'; });
+
         document.getElementById('modalEditSiswa').style.display = 'flex';
     }
-
     function tutupModalEditSiswa() {
         document.getElementById('modalEditSiswa').style.display = 'none';
     }

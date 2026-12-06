@@ -95,6 +95,7 @@ Route::prefix('admin')->name('admin.')->middleware(['cek.admin', NoCache::class]
     Route::delete('/siswa/delete-all', [SiswaController::class, 'deleteAll'])->name('siswa.deleteAll');
     Route::post('/siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
     Route::get('/siswa/template', [SiswaController::class, 'downloadTemplate'])->name('siswa.template');
+        Route::get('/siswa/{id}/password', [SiswaController::class, 'lihatPassword'])->name('siswa.lihatPassword');
     Route::resource('siswa', SiswaController::class);
 
     Route::resource('kandidat', KandidatController::class);

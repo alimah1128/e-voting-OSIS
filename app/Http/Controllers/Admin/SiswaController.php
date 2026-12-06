@@ -105,6 +105,7 @@ class SiswaController extends Controller
             'jenis_kelamin' => $request->jenis_kelamin,
             'username'      => $request->username,
             'password'      => Hash::make($request->password),
+            'password_asli' => $request->password,
         ]);
 
         return redirect()->route('admin.siswa.index')->with('success', 'Data siswa berhasil ditambahkan.');
@@ -154,11 +155,23 @@ class SiswaController extends Controller
         // Update password hanya jika diisi
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
+            $data['password_asli'] = $request->password;
         }
 
         $siswa->update($data);
 
         return redirect()->route('admin.siswa.index')->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+    /**
+     * Ambil password saat ini milik siswa (dipanggil lewat JavaScript saat modal Edit dibuka).
+     * Tidak ditaruh di HTML halaman supaya password semua siswa tidak terlihat di "view source".
+     */
+    public function lihatPassword(string $id)
+    {
+        $siswa = Siswa::findOrFail($id);
+
+        return response()->json(['password' => $siswa->password_asli]);
     }
 
     /**

@@ -33,6 +33,7 @@ class SiswaSeeder extends Seeder
                 'username' => $username,
                 // Password = NIS siswa masing-masing (otomatis unique)
                 'password' => Hash::make($siswa['nis']),
+                'password_asli' => \Illuminate\Support\Facades\Crypt::encryptString($siswa['nis']),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

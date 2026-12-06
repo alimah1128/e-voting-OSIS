@@ -41,6 +41,7 @@ class SiswaImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithValida
             'username'      => Str::lower(Str::slug($nama, '')) . $nis,
             // Password otomatis dari NIS
             'password'      => Hash::make($nis),
+            'password_asli' => $nis,
         ]);
     }
 

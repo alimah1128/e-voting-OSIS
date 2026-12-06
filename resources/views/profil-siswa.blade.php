@@ -350,7 +350,17 @@
             </div>
             <div class="field-group">
                 <label>Password</label>
-                <div class="field-display"><i class="fa-solid fa-lock"></i><span>••••••••</span></div>
+                <div class="field-display">
+                    <i class="fa-solid fa-lock"></i>
+                    @if ($siswa->password_asli)
+                        <span id="teksPasswordProfil" data-asli="{{ $siswa->password_asli }}">••••••••</span>
+                        <button type="button" class="toggle-eye" onclick="lihatPasswordProfil(this)" style="margin-left:auto;">
+                            <i class="fa-solid fa-eye" style="color:#94A3B8;"></i>
+                        </button>
+                    @else
+                        <span style="color:#94A3B8; font-weight:500;">Belum tersedia, hubungi panitia OSIS/admin</span>
+                    @endif
+                </div>
             </div>
 
             <div class="note-box">
@@ -418,7 +428,14 @@
                 <!-- Password: hanya tampil (disembunyikan), tidak bisa diubah -->
                 <div class="field-input disabled">
                     <i class="fa-solid fa-lock leading"></i>
-                    <input type="password" value="••••••••" disabled>
+                    @if ($siswa->password_asli)
+                        <input type="password" id="passwordLihat" value="{{ $siswa->password_asli }}" disabled>
+                        <button type="button" class="toggle-eye" onclick="lihatPasswordModal()">
+                            <i class="fa-solid fa-eye" id="eyeLihat"></i>
+                        </button>
+                    @else
+                        <input type="text" value="Belum tersedia, hubungi panitia OSIS/admin" disabled>
+                    @endif
                 </div>
 
                 <div class="modal-actions">
@@ -440,12 +457,37 @@
             document.getElementById('modalEditProfil').classList.add('active');
         }
 
-        function tutupModalEditProfil() {
+                function tutupModalEditProfil() {
             document.getElementById('modalEditProfil').classList.remove('active');
             resetFormFoto();
             document.getElementById('usernameInput').value = usernameAwal;
+
+            // Sembunyikan lagi password kalau tadi sempat dilihat
+            const pw = document.getElementById('passwordLihat');
+            if (pw) {
+                pw.type = 'password';
+                document.getElementById('eyeLihat').className = 'fa-solid fa-eye';
+            }
         }
 
+        // Ikon mata di modal: lihat / sembunyikan password (tidak bisa diedit)
+        function lihatPasswordModal() {
+            const input = document.getElementById('passwordLihat');
+            const ikon = document.getElementById('eyeLihat');
+            const tampil = input.type === 'password';
+            input.type = tampil ? 'text' : 'password';
+            ikon.className = tampil ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+
+        // Ikon mata di halaman profil
+        function lihatPasswordProfil(tombol) {
+            const teks = document.getElementById('teksPasswordProfil');
+            const ikon = tombol.querySelector('i');
+            const tampil = ikon.classList.contains('fa-eye');
+            teks.textContent = tampil ? teks.dataset.asli : '••••••••';
+            ikon.className = tampil ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            ikon.style.color = '#94A3B8';
+        }
         // Kembalikan foto di modal ke kondisi awal (dipakai saat Batal)
         function resetFormFoto() {
             document.getElementById('fotoInput').value = '';
