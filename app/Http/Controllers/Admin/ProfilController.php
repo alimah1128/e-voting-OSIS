@@ -33,6 +33,7 @@ class ProfilController extends Controller
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
+            $data['password_asli'] = $request->password;
         }
 
         $lama = $admin->foto;

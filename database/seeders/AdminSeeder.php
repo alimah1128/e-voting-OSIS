@@ -26,6 +26,7 @@ class AdminSeeder extends Seeder
             'username' => 'admin',
             'nama_lengkap' => 'Admin OSIS',
             'password' => Hash::make('admin123'),
+            'password_asli' => \Illuminate\Support\Facades\Crypt::encryptString('admin123'),
             'created_at' => now(),
             'updated_at' => now(),
         ]);

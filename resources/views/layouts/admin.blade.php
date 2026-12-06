@@ -1303,6 +1303,19 @@
                 </div>
 
                 <div class="field-group">
+                                    <div class="field-group">
+                    <label>Password Saat Ini</label>
+                    <div class="input-icon-wrapper input-icon-password-wrapper">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="passwordProfilLama" readonly
+                            value="{{ $adminProfil?->password_asli }}"
+                            placeholder="Belum tersimpan. Isi Password Baru untuk mengatur."
+                            autocomplete="off">
+                        <button type="button" class="icon-toggle-password" onclick="togglePasswordField('passwordProfilLama', 'eyeProfilLama')">
+                            <i class="fa-solid fa-eye" id="eyeProfilLama"></i>
+                        </button>
+                    </div>
+                </div>
                     <label>Password Baru</label>
                     <div class="input-icon-wrapper input-icon-password-wrapper">
                         <i class="fa-solid fa-lock"></i>
@@ -1350,8 +1363,14 @@
         function bukaModalProfil() {
             document.getElementById('modalProfil').style.display = 'flex';
         }
-        function tutupModalProfil() {
+                function tutupModalProfil() {
             document.getElementById('modalProfil').style.display = 'none';
+
+            const pw = document.getElementById('passwordProfilLama');
+            if (pw) {
+                pw.type = 'password';
+                document.getElementById('eyeProfilLama').className = 'fa-solid fa-eye';
+            }
         }
 
         document.addEventListener('keydown', function (e) {

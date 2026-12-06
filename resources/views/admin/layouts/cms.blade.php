@@ -11,6 +11,7 @@
     <link rel="icon" type="image/png" href="{{ asset('image/logo-osis.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('image/logo-osis.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root { --primary:#05689f; --navy:#0b5a85; --soft:#e0f2fe; --bg:#f0f7ff; --line:#e2e8f0; }
         * { box-sizing:border-box; margin:0; padding:0; }
@@ -113,7 +114,7 @@
         /* form */
         .fg { margin-bottom:16px; }
         .fg label.lb { display:block; font-size:11px; font-weight:600; color:#475569; margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
-        .fg input[type=text], .fg input[type=email], .fg input[type=date], .fg input[type=number], .fg select, .fg textarea {
+        .fg input[type=text], .fg input[type=email], .fg input[type=date], .fg input[type=number], .fg input[type=password], .fg select, .fg textarea {
             width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:12px; font-family:inherit; font-size:14px; background:#f8fafc; color:#1e293b; }
         .fg textarea { min-height:100px; resize:vertical; line-height:1.6; }
         .fg input:focus, .fg textarea:focus, .fg select:focus { outline:none; border-color:#38bdf8; background:#fff; }
@@ -166,6 +167,39 @@
         .mp-eye { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer;
                   color:#0284c7; font-family:inherit; font-size:12px; font-weight:600; padding:4px 6px; }
         .mp-actions { display:flex; gap:10px; margin-top:6px; }
+
+        /* ===== MODAL PROFIL ADMIN (disamakan dengan halaman Data Siswa / Kandidat) ===== */
+        .mprofil-box.pf { max-width:560px; border-radius:20px; padding:32px 30px; text-align:left; box-shadow:0 20px 50px rgba(0,0,0,.15); }
+        .pf-title { font-size:18px; font-weight:700; color:#14406B; margin:0 0 4px; }
+        .pf-subtitle { font-size:12px; color:#64748B; margin:0 0 18px; }
+
+        .pf-group { margin-bottom:16px; }
+        .pf-group > label { font-size:11px; font-weight:700; color:#64748B; letter-spacing:.5px; display:block; margin-bottom:6px; }
+
+        .pf-field { position:relative; }
+        .pf-field > i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94A3B8; font-size:14px; pointer-events:none; }
+        .pf-field input { width:100%; padding:12px 14px 12px 40px; border-radius:12px; border:1px solid #E2E8F0; background:#F8FAFC;
+                          font-family:inherit; font-size:13px; color:#334155; outline:none;
+                          transition:border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+        .pf-field input::placeholder { color:#94A3B8; }
+        .pf-field input:focus { border-color:#38BDF8; background:#fff; box-shadow:0 0 0 3px rgba(56,189,248,.15); }
+        .pf-field.pw input { padding-right:44px; }
+        .pf-eye { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94A3B8;
+                  cursor:pointer; padding:0; font-size:14px; display:flex; align-items:center; }
+
+        .pf-fotoarea { position:relative; display:inline-block; }
+        .pf-dropzone { display:block; width:100%; border:2px dashed #BAE6FD; border-radius:14px; background:#F0F9FF; text-align:center;
+                       padding:36px 20px; cursor:pointer; transition:border-color .2s ease, background .2s ease, transform .2s ease; }
+        .pf-dropzone:hover { border-color:#38BDF8; background:#E0F2FE; transform:translateY(-2px); }
+        .pf-dz-icon { display:block; font-size:36px; color:#F0B429; margin-bottom:12px; }
+        .pf-dz-sub { font-size:12px; font-weight:700; color:#94A3B8; }
+        .pf-foto-img { display:block; margin:0 auto; border-radius:50%; width:90px; height:90px; object-fit:cover; }
+        .pf-hapus { position:absolute; top:-4px; right:-4px; width:26px; height:26px; border-radius:50%; background:#DC2626; color:#fff;
+                    border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer;
+                    box-shadow:0 2px 6px rgba(0,0,0,.15); transition:transform .15s ease, background .2s ease; }
+        .pf-hapus:hover { background:#B91C1C; transform:scale(1.1); }
+
+        @media (max-width:600px) { .mprofil-box.pf { padding:24px 18px; } }
 
         @media (max-width:960px){
             .split { grid-template-columns:1fr; }
@@ -233,10 +267,10 @@
     @endif
 
     {{-- ===== MODAL PROFIL ADMIN ===== --}}
-    <div class="mprofil" id="modalProfil" onclick="if(event.target===this)tutupModalProfil()">
-        <div class="mprofil-box" role="dialog" aria-modal="true" aria-labelledby="judulProfil">
-            <h3 id="judulProfil">Profil Admin</h3>
-            <p class="mp-sub">Kelola informasi akun admin kamu</p>
+        <div class="mprofil" id="modalProfil" onclick="if(event.target===this)tutupModalProfil()">
+        <div class="mprofil-box pf" role="dialog" aria-modal="true" aria-labelledby="judulProfil">
+            <h3 id="judulProfil" class="pf-title">Profil Admin</h3>
+            <p class="pf-subtitle">Kelola informasi akun admin kamu</p>
 
             @if (session('success_profil'))
                 <div class="mp-ok">{{ session('success_profil') }}</div>
@@ -256,41 +290,68 @@
             <form action="{{ route('admin.profil.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
-                <div class="mp-fotowrap">
-                    <div class="mp-fotoarea">
-                        <label for="inputFotoProfil" class="mp-foto" id="previewFotoProfilWrapper">
-                            @if ($adminProfil && $adminProfil->foto)
-                                <img src="{{ app(\App\Services\BlobStorage::class)->url($adminProfil->foto) }}" alt="Foto profil">
-                            @else
-                                Klik untuk upload foto
-                            @endif
+                <div class="pf-group" style="text-align:center;">
+                    <div class="pf-fotoarea">
+                        <label for="inputFotoProfil" class="pf-dropzone">
+                            <div id="previewFotoProfilWrapper">
+                                @if ($adminProfil && $adminProfil->foto)
+                                    <img src="{{ app(\App\Services\BlobStorage::class)->url($adminProfil->foto) }}" class="pf-foto-img" alt="Foto profil">
+                                @else
+                                    <i class="fa-regular fa-user pf-dz-icon"></i>
+                                    <div class="pf-dz-sub">Klik untuk upload foto profil</div>
+                                @endif
+                            </div>
                         </label>
-                        <button type="button" class="mp-hapus" id="btnHapusFoto" onclick="hapusFotoProfil()" title="Hapus foto profil"
-                            style="{{ ($adminProfil && $adminProfil->foto) ? '' : 'display:none;' }}">&times;</button>
+                        <button type="button" class="pf-hapus" id="btnHapusFoto" onclick="hapusFotoProfil()" title="Hapus foto profil"
+                            style="{{ ($adminProfil && $adminProfil->foto) ? '' : 'display:none;' }}">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
                     </div>
-                    <div class="mp-hint">Klik lingkaran untuk mengganti foto</div>
 
                     <input type="file" name="foto" id="inputFotoProfil" accept="image/*" style="display:none" onchange="previewFotoProfil(this)">
                     <input type="hidden" name="hapus_foto" id="hapusFotoFlag" value="0">
                 </div>
 
-                <div class="fg">
-                    <label class="lb">Nama Lengkap</label>
-                    <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $adminProfil->nama_lengkap ?? '') }}" placeholder="Nama lengkap admin">
+                <div class="pf-group">
+                    <label>Nama Lengkap</label>
+                    <div class="pf-field">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $adminProfil->nama_lengkap ?? '') }}" placeholder="Nama lengkap admin">
+                    </div>
                 </div>
 
-                <div class="fg">
-                    <label class="lb">Username</label>
-                    <input type="text" name="username" value="{{ old('username', $adminProfil->username ?? '') }}" placeholder="Username login">
+                <div class="pf-group">
+                    <label>Username</label>
+                    <div class="pf-field">
+                        <i class="fa-solid fa-at"></i>
+                        <input type="text" name="username" value="{{ old('username', $adminProfil->username ?? '') }}" placeholder="Username login">
+                    </div>
                 </div>
 
-                <div class="fg">
-                    <label class="lb">Password Baru</label>
-                    <div class="mp-passwrap">
-                        <input type="text" name="password" id="passwordProfil" style="-webkit-text-security:disc;"
+                <div class="pf-group">
+                    <label>Password Saat Ini</label>
+                    <div class="pf-field pw">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="passwordProfilLama" readonly
+                            value="{{ $adminProfil?->password_asli }}"
+                            placeholder="Belum tersimpan. Isi Password Baru untuk mengatur."
+                            autocomplete="off">
+                        <button type="button" class="pf-eye" onclick="togglePasswordProfilField('passwordProfilLama', 'eyeProfilLama')">
+                            <i class="fa-solid fa-eye" id="eyeProfilLama"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pf-group">
+                    <label>Password Baru</label>
+                    <div class="pf-field pw">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" id="passwordProfil"
                             placeholder="Kosongkan jika tidak diganti" autocomplete="new-password"
                             data-lpignore="true" data-1p-ignore data-form-type="other">
-                        <button type="button" class="mp-eye" id="eyeProfil" onclick="togglePasswordProfil()">Lihat</button>
+                        <button type="button" class="pf-eye" onclick="togglePasswordProfilField('passwordProfil', 'eyeProfil')">
+                            <i class="fa-solid fa-eye" id="eyeProfil"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -322,18 +383,33 @@
         function bukaModalLogout()  { document.getElementById('modalLogout').classList.add('open'); }
         function tutupModalLogout() { document.getElementById('modalLogout').classList.remove('open'); }
         function bukaModalProfil()  { document.getElementById('modalProfil').classList.add('open'); }
-        function tutupModalProfil() { document.getElementById('modalProfil').classList.remove('open'); }
+               
+                function tutupModalProfil() {
+            document.getElementById('modalProfil').classList.remove('open');
+
+            // Sembunyikan lagi password kalau tadi sempat dilihat
+            ['passwordProfilLama', 'passwordProfil'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.type = 'password';
+            });
+            ['eyeProfilLama', 'eyeProfil'].forEach(function (id) {
+                var ic = document.getElementById(id);
+                if (ic) ic.className = 'fa-solid fa-eye';
+            });
+        }
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') { tutupModalLogout(); tutupModalProfil(); }
         });
 
         /* ===== Profil admin: pratinjau, hapus foto, lihat password ===== */
+                /* ===== Profil admin: pratinjau, hapus foto, lihat password ===== */
         function previewFotoProfil(input) {
             if (!input.files || !input.files[0]) return;
             var reader = new FileReader();
             reader.onload = function (e) {
-                document.getElementById('previewFotoProfilWrapper').innerHTML = '<img src="' + e.target.result + '" alt="Foto profil">';
+                document.getElementById('previewFotoProfilWrapper').innerHTML =
+                    '<img src="' + e.target.result + '" class="pf-foto-img" alt="Foto profil">';
             };
             reader.readAsDataURL(input.files[0]);
 
@@ -344,18 +420,20 @@
 
         function hapusFotoProfil() {
             document.getElementById('inputFotoProfil').value = '';
-            document.getElementById('previewFotoProfilWrapper').innerHTML = 'Klik untuk upload foto';
+            document.getElementById('previewFotoProfilWrapper').innerHTML =
+                '<i class="fa-regular fa-user pf-dz-icon"></i><div class="pf-dz-sub">Klik untuk upload foto profil</div>';
             // Tandai: foto beneran dihapus saat "Simpan Perubahan" diklik
             document.getElementById('hapusFotoFlag').value = '1';
             document.getElementById('btnHapusFoto').style.display = 'none';
         }
 
-        function togglePasswordProfil() {
-            var input = document.getElementById('passwordProfil');
-            var tombol = document.getElementById('eyeProfil');
-            var tersembunyi = input.style.webkitTextSecurity !== 'none';
-            input.style.webkitTextSecurity = tersembunyi ? 'none' : 'disc';
-            tombol.textContent = tersembunyi ? 'Sembunyikan' : 'Lihat';
+        // Ikon mata: lihat / sembunyikan isi kolom password
+        function togglePasswordProfilField(inputId, iconId) {
+            var input = document.getElementById(inputId);
+            var ikon = document.getElementById(iconId);
+            var sembunyi = input.type === 'password';
+            input.type = sembunyi ? 'text' : 'password';
+            ikon.className = sembunyi ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
         }
 
         function previewFotoTerpilih(input, imgId) {
