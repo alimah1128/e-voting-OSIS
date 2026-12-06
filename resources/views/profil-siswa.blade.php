@@ -355,7 +355,7 @@
 
             <div class="note-box">
                 <i class="fa-solid fa-circle-info"></i>
-                <span>NIS, kelas, dan username hanya bisa diubah oleh panitia OSIS/admin. Kamu bisa ganti atau hapus foto profil dan ganti password lewat tombol "Edit Profil".</span>
+                <span>NIS dan kelas hanya bisa diubah oleh panitia OSIS/admin. Kamu bisa ganti atau hapus foto profil dan mengganti username lewat tombol "Edit Profil". Password tidak bisa diubah sendiri, hubungi panitia OSIS/admin jika perlu.</span>
             </div>
         </div>
     </div>
@@ -364,7 +364,7 @@
     <div class="modal-overlay" id="modalEditProfil">
         <div class="modal-box">
             <h2>Profil Saya</h2>
-            <p class="modal-sub">Kelola foto dan password akun kamu</p>
+            <p class="modal-sub">Kelola foto dan username akun kamu</p>
 
             @if ($errors->any())
                 <div class="form-error-box">
@@ -405,17 +405,20 @@
                     <input type="text" value="{{ $siswa->nama }}" disabled>
                 </div>
 
-                <div class="field-input disabled" style="margin-bottom:14px;">
+                                <!-- Username: BISA diedit siswa (otomatis ikut berubah di halaman admin) -->
+                <div class="field-input" style="margin-bottom:4px;">
                     <i class="fa-solid fa-at leading"></i>
-                    <input type="text" value="{{ $siswa->username }}" disabled>
+                    <input type="text" name="username" id="usernameInput" value="{{ old('username', $siswa->username) }}"
+                        placeholder="Username" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div style="font-size:10.5px; color:#94A3B8; margin:0 0 14px 4px;">
+                    Huruf kecil, angka, titik, dan garis bawah. Minimal 4 karakter.
                 </div>
 
-                <div class="field-input">
+                <!-- Password: hanya tampil (disembunyikan), tidak bisa diubah -->
+                <div class="field-input disabled">
                     <i class="fa-solid fa-lock leading"></i>
-                    <input type="password" name="password" id="passwordInput" placeholder="Kosongkan jika tidak diganti" autocomplete="new-password">
-                    <button type="button" class="toggle-eye" onclick="toggleLihatPassword()">
-                        <i class="fa-solid fa-eye" id="eyeIcon"></i>
-                    </button>
+                    <input type="password" value="••••••••" disabled>
                 </div>
 
                 <div class="modal-actions">
@@ -431,6 +434,7 @@
         const previewAwalHTML = document.getElementById('previewFoto').outerHTML;
         const adaFotoAwal = {{ $siswa->foto ? 'true' : 'false' }};
         const inisialNama = @json(strtoupper(substr($siswa->nama, 0, 1)));
+        const usernameAwal = @json($siswa->username);
 
         function bukaModalEditProfil() {
             document.getElementById('modalEditProfil').classList.add('active');
@@ -439,6 +443,7 @@
         function tutupModalEditProfil() {
             document.getElementById('modalEditProfil').classList.remove('active');
             resetFormFoto();
+            document.getElementById('usernameInput').value = usernameAwal;
         }
 
         // Kembalikan foto di modal ke kondisi awal (dipakai saat Batal)
@@ -493,17 +498,6 @@
             document.getElementById('btnHapusFoto').style.display = 'none';
         }
 
-        function toggleLihatPassword() {
-            const input = document.getElementById('passwordInput');
-            const icon = document.getElementById('eyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
 
         // Kalau ada error validasi, buka lagi modalnya supaya pesan errornya kelihatan
         @if ($errors->any())
