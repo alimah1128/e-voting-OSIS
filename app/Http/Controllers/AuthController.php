@@ -47,7 +47,11 @@ class AuthController extends Controller
     // Logout
     public function logout(Request $request)
     {
-        session()->forget(['siswa_id', 'siswa_nama', 'siswa_kelas']);
+        // Hapus data login, lalu ganti ID sesi & token CSRF supaya sesi lama tidak bisa dipakai lagi
+        $request->session()->forget(['siswa_id', 'siswa_nama', 'siswa_kelas']);
+        $request->session()->regenerate();
+        $request->session()->regenerateToken();
+
         return redirect('/login');
     }
 }

@@ -29,8 +29,11 @@ Route::get('/acara/{id}', [LandingController::class, 'acara'])->name('acara.show
 Route::get('/kontak', [LandingController::class, 'kontak'])->name('kontak');
 
 // Route Autentikasi (Guest) - Siswa
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+// Kalau siswa sudah login, /login otomatis diarahkan ke dashboard.
+Route::middleware(['guest.sesi:siswa', NoCache::class])->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Route Khusus Siswa (Diproteksi dengan Session Siswa)
@@ -57,13 +60,17 @@ Route::prefix('admin')->group(function () {
     Route::get('/', fn () => session()->has('admin_id')
         ? redirect()->route('admin.dashboard')
         : redirect()->route('admin.login'));
-    Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/login', [AdminAuthController::class, 'login']);
+
+    Route::middleware(['guest.sesi:admin', NoCache::class])->group(function () {
+        Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+        Route::post('/login', [AdminAuthController::class, 'login']);
+    });
+
     Route::get('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 });
 
 // Route Khusus Admin (Diproteksi dengan Session Admin)
-Route::prefix('admin')->name('admin.')->middleware(['cek.admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['cek.admin', NoCache::class])->group(function () {
 
     // ---------- DASHBOARD KONTEN WEBSITE ----------
     Route::get('/beranda', [PengaturanController::class, 'beranda'])->name('beranda');

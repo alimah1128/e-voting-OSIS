@@ -2,8 +2,7 @@
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
-use 
-Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Configuration\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'cek.siswa' => \App\Http\Middleware\CekSesiSiswa::class,
             'cek.admin' => \App\Http\Middleware\CekSesiAdmin::class,
+            'guest.sesi' => \App\Http\Middleware\GuestSesi::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

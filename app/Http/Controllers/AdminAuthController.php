@@ -47,7 +47,11 @@ class AdminAuthController extends Controller
     // Logout admin
     public function logout(Request $request)
     {
-        session()->forget(['admin_id', 'admin_username', 'admin_nama', 'admin_foto']);
+        // Hapus data login, lalu ganti ID sesi & token CSRF supaya sesi lama tidak bisa dipakai lagi
+        $request->session()->forget(['admin_id', 'admin_username', 'admin_nama', 'admin_foto']);
+        $request->session()->regenerate();
+        $request->session()->regenerateToken();
+
         return redirect('/admin/login');
     }
 }
